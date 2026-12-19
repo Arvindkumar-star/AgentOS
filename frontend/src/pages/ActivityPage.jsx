@@ -42,25 +42,29 @@ export function ActivityPage() {
           <h3 className="text-sm font-semibold">Workflow Execution Log</h3>
         </div>
         <div className="divide-y divide-slate-800/70">
-          {tasks.map((task) => (
-            <div key={task.id} className="p-5 space-y-3">
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-sm font-medium text-slate-200">{task.user_query}</p>
-                <Badge tone={statusTone(task.status)}>{task.status}</Badge>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                {(task.task_plan || []).map((step) => (
-                  <div key={step.step} className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-indigo-300 font-medium">{step.agent}</span>
-                      <span className="text-slate-500">#{step.step}</span>
+          {tasks.length === 0 ? (
+            <p className="p-5 text-sm text-slate-500">No workflows executed yet.</p>
+          ) : (
+            tasks.map((task) => (
+              <div key={task.id} className="p-4 sm:p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+                  <p className="text-sm font-medium text-slate-200 break-words min-w-0">{task.user_query}</p>
+                  <Badge tone={statusTone(task.status)}>{task.status}</Badge>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  {(task.task_plan || []).map((step) => (
+                    <div key={step.step} className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-indigo-300 font-medium">{step.agent}</span>
+                        <span className="text-slate-500">#{step.step}</span>
+                      </div>
+                      <p className="text-xs text-slate-300 mt-1">{step.action}</p>
                     </div>
-                    <p className="text-xs text-slate-300 mt-1">{step.action}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>

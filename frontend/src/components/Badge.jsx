@@ -9,7 +9,7 @@ export function Badge({ children, tone = 'slate' }) {
   }
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${tones[tone] || tones.slate}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${tones[tone] || tones.slate}`}
     >
       {children}
     </span>

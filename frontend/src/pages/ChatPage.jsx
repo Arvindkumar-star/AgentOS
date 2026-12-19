@@ -30,10 +30,10 @@ export function ChatPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-8.5rem)] max-w-6xl">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:h-[calc(100vh-8.5rem)] max-w-6xl">
       {/* Chat thread */}
-      <div className="lg:col-span-2 flex flex-col rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+      <div className="lg:col-span-2 flex flex-col rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden min-h-[60vh] lg:min-h-0">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
           {messages.map((msg) => {
             const isUser = msg.sender_type === 'user'
             return (
@@ -44,7 +44,7 @@ export function ChatPage() {
                   </div>
                 )}
                 <div
-                  className={`max-w-[82%] rounded-xl px-4 py-3 text-sm ${
+                  className={`max-w-[88%] sm:max-w-[82%] rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm break-words ${
                     isUser
                       ? 'bg-indigo-600 text-white'
                       : 'bg-slate-900 border border-slate-800 text-slate-200'
@@ -108,14 +108,14 @@ export function ChatPage() {
           <div ref={bottomRef} />
         </div>
 
-        <div className="border-t border-slate-800 p-4 space-y-3 bg-slate-950/60">
-          <div className="flex flex-wrap gap-2">
+        <div className="border-t border-slate-800 p-3 sm:p-4 space-y-3 bg-slate-950/60">
+          <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
             {SAMPLE_PROMPTS.map((p) => (
               <button
                 key={p}
                 disabled={chatProcessing}
                 onClick={() => setInput(p)}
-                className="text-xs rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300 hover:border-indigo-500/60 hover:text-indigo-200 transition disabled:opacity-40"
+                className="shrink-0 sm:shrink text-left text-xs rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-300 hover:border-indigo-500/60 hover:text-indigo-200 transition disabled:opacity-40 max-w-[260px] sm:max-w-none truncate sm:whitespace-normal"
               >
                 {p}
               </button>
@@ -127,26 +127,26 @@ export function ChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Assign a task to the Supervisor Agent..."
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 disabled:opacity-50"
+              className="flex-1 min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 sm:px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 disabled:opacity-50"
             />
             <button
               disabled={chatProcessing || !input.trim()}
               type="submit"
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 flex items-center gap-2 disabled:opacity-50"
+              className="rounded-lg bg-indigo-600 px-3 sm:px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 flex items-center gap-2 shrink-0 disabled:opacity-50"
             >
               {chatProcessing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Send className="h-4 w-4" />
               )}
-              {chatProcessing ? 'Thinking…' : 'Send'}
+              <span className="hidden sm:inline">{chatProcessing ? 'Thinking…' : 'Send'}</span>
             </button>
           </form>
         </div>
       </div>
 
       {/* Live Task Plan Panel */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 overflow-y-auto">
+      <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 sm:p-5 overflow-y-auto">
         <h3 className="text-sm font-semibold">Supervisor Execution Plan</h3>
         <p className="text-xs text-slate-400 mt-1">
           Structured task breakdown shared via LangGraph state.

@@ -44,19 +44,19 @@ export function ReportsPage() {
         )}
       </div>
 
-      <div className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/50 p-6 space-y-5">
+      <div className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:p-6 space-y-5">
         {selected ? (
           <>
             <div className="border-b border-slate-800 pb-4 flex items-start justify-between gap-4 flex-wrap">
               <div className="min-w-0 flex-1">
                 <Badge tone="emerald">Structured Report Output</Badge>
-                <h2 className="text-xl font-semibold mt-2">{selected.title}</h2>
+                <h2 className="text-lg sm:text-xl font-semibold mt-2 break-words">{selected.title}</h2>
                 <div className="text-sm text-slate-400 mt-1">
                   <MarkdownMessage content={selected.summary} />
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   onClick={() => printReportPdf(selected, orgName)}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 transition"

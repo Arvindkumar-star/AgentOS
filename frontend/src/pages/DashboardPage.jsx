@@ -53,34 +53,34 @@ export function DashboardPage({ onNavigate }) {
 
   return (
     <div className="space-y-6 max-w-6xl">
-      <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-900/50 p-6 flex items-center justify-between gap-4 flex-wrap">
-        <div>
+      <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-900/50 p-4 sm:p-6 flex items-center justify-between gap-4 flex-wrap">
+        <div className="min-w-0">
           <p className="text-xs uppercase tracking-wider text-indigo-400 font-medium">
             Multi-Tenant Workspace
           </p>
-          <h2 className="text-2xl font-semibold mt-1">{org?.name || 'Workspace'}</h2>
-          <p className="text-sm text-slate-400 mt-1">
+          <h2 className="text-xl sm:text-2xl font-semibold mt-1 break-words">{org?.name || 'Workspace'}</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">
             Default currency: <span className="text-slate-200">{org?.settings?.default_currency || 'INR'}</span> · Slug:{' '}
             <code className="text-slate-300">{org?.slug || '—'}</code>
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
           <button
             onClick={() => onNavigate('chat')}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 transition"
+            className="flex-1 sm:flex-initial text-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 transition"
           >
             Open AI Workforce Chat
           </button>
           <button
             onClick={() => onNavigate('knowledge')}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 transition"
+            className="flex-1 sm:flex-initial text-center rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 transition"
           >
             View Knowledge Base
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {stats.map(({ label, value, icon: Icon }) => (
           <div key={label} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
             <div className="flex items-center justify-between text-slate-400">

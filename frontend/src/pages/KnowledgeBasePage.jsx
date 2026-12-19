@@ -100,13 +100,13 @@ export function KnowledgeBasePage() {
           )}
         </div>
 
-        <form onSubmit={handleUpload} className="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <form onSubmit={handleUpload} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
           <input
             disabled={!canManageAdmin || uploading}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Document title (auto-fills from file)"
-            className="md:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 disabled:opacity-50"
+            className="sm:col-span-2 xl:col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 disabled:opacity-50"
           />
           <select
             disabled={!canManageAdmin || uploading}
@@ -192,10 +192,10 @@ export function KnowledgeBasePage() {
                   <td className="px-5 py-3 text-slate-300">{doc.department}</td>
                   <td className="px-5 py-3 text-slate-400">{doc.category}</td>
                   <td className="px-5 py-3 text-slate-300">{doc.chunk_count}</td>
-                  <td className="px-5 py-3">
+                  <td className="px-5 py-3 whitespace-nowrap">
                     <Badge tone={statusTone(doc.status)}>{doc.status}</Badge>
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-3 text-right whitespace-nowrap">
                     {canManageAdmin ? (
                       <button
                         onClick={() => deleteDocument(doc.id)}

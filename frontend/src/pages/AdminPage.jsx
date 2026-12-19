@@ -126,7 +126,7 @@ export function AdminPage() {
 
       {tab === 'users' && (
         <div className="space-y-4">
-          <form onSubmit={handleInvite} className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+          <form onSubmit={handleInvite} className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input
               disabled={!canManageAdmin}
               value={email}
@@ -294,7 +294,7 @@ export function AdminPage() {
                     <tr key={log.id}>
                       <td className="px-5 py-2.5 font-mono text-xs text-indigo-300">{log.action}</td>
                       <td className="px-5 py-2.5 text-xs text-slate-300">{log.resource_type}</td>
-                      <td className="px-5 py-2.5 text-xs text-slate-400">{JSON.stringify(log.details)}</td>
+                      <td className="px-5 py-2.5 text-xs text-slate-400 max-w-xs break-all">{JSON.stringify(log.details)}</td>
                     </tr>
                   ))}
                 </tbody>

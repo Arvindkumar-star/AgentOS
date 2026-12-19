@@ -104,13 +104,13 @@ export function CsvAnalyzerCard() {
     : 1
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 space-y-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-2">
-          <Calculator className="h-4 w-4 text-indigo-400" />
+    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:p-5 space-y-4">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <Calculator className="h-4 w-4 text-indigo-400 shrink-0" />
           <h2 className="text-sm font-semibold">Data Analyst — Deterministic CSV Analyzer</h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setCsvText(SAMPLE_CSV)}
