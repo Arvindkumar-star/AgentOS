@@ -81,11 +81,16 @@ export function DashboardPage({ onNavigate }) {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        {stats.map(({ label, value, icon: Icon }) => (
-          <div key={label} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <div className="flex items-center justify-between text-slate-400">
+        {stats.map(({ label, value, icon: Icon }, idx) => (
+          <div
+            key={label}
+            className={`rounded-xl border border-slate-800 bg-slate-900/60 p-4 ${
+              idx === stats.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 text-slate-400">
               <span className="text-xs font-medium">{label}</span>
-              <Icon className="h-4 w-4 text-indigo-400" />
+              <Icon className="h-4 w-4 text-indigo-400 shrink-0" />
             </div>
             <p className="text-2xl font-semibold mt-2">{value}</p>
           </div>
@@ -107,10 +112,10 @@ export function DashboardPage({ onNavigate }) {
       )}
 
       {pendingApprovals.length > 0 && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 space-y-3">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2 text-amber-300 font-medium text-sm">
-            <AlertTriangle className="h-4 w-4" />
-            Pending Human-in-the-Loop Approvals ({pendingApprovals.length})
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>Pending Human-in-the-Loop Approvals ({pendingApprovals.length})</span>
           </div>
           {pendingApprovals.map((item) => {
             const isEmail = item.action_type === 'send_email'
@@ -118,17 +123,20 @@ export function DashboardPage({ onNavigate }) {
             return (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5"
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5 sm:p-4"
               >
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div>
-                    <p className="text-sm font-medium text-slate-200">{item.description}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Action: <code>{item.action_type}</code> · Requested by {item.requested_by_agent}
+                <div className="w-full sm:flex-1 sm:min-w-0 space-y-2.5">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-slate-200 leading-snug break-words">
+                      {item.description}
+                    </p>
+                    <p className="text-xs text-slate-400 leading-relaxed break-words">
+                      Action: <code className="text-slate-300">{item.action_type}</code> · Requested by{' '}
+                      <span className="text-slate-300">{item.requested_by_agent}</span>
                     </p>
                   </div>
                   {isEmail && canManageAdmin && (
-                    <div className="flex items-center gap-2 max-w-sm">
+                    <div className="flex items-center gap-2 w-full sm:max-w-sm">
                       <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                       <input
                         type="email"
@@ -137,18 +145,18 @@ export function DashboardPage({ onNavigate }) {
                           setRecipientMap((prev) => ({ ...prev, [item.id]: e.target.value }))
                         }
                         placeholder="Recipient email (e.g. finance@company.com)"
-                        className="flex-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+                        className="w-full min-w-0 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
                       />
                     </div>
                   )}
                 </div>
 
                 {canManageAdmin ? (
-                  <div className="flex gap-2 shrink-0">
+                  <div className="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
                     <button
                       disabled={sendingId === item.id}
                       onClick={() => handleDecision(item, 'approved')}
-                      className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+                      className="flex-1 sm:flex-initial rounded-md bg-emerald-600 px-3.5 py-2 sm:py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50 whitespace-nowrap text-center"
                     >
                       {sendingId === item.id
                         ? 'Processing...'
@@ -159,7 +167,7 @@ export function DashboardPage({ onNavigate }) {
                     <button
                       disabled={sendingId === item.id}
                       onClick={() => handleDecision(item, 'rejected')}
-                      className="rounded-md border border-rose-500/40 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10 disabled:opacity-50"
+                      className="flex-1 sm:flex-initial rounded-md border border-rose-500/40 px-3.5 py-2 sm:py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10 disabled:opacity-50 whitespace-nowrap text-center"
                     >
                       Reject
                     </button>
@@ -185,14 +193,19 @@ export function DashboardPage({ onNavigate }) {
             <p className="px-5 py-6 text-sm text-slate-500">No workflows executed yet.</p>
           ) : (
             tasks.map((task) => (
-              <div key={task.id} className="px-5 py-3.5 flex items-center justify-between gap-4">
+              <div
+                key={task.id}
+                className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4"
+              >
                 <div className="min-w-0">
                   <p className="text-sm text-slate-200 truncate">{task.user_query}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5 break-words">
                     Agents: {task.selected_agents.join(' → ')}
                   </p>
                 </div>
-                <Badge tone={statusTone(task.status)}>{task.status}</Badge>
+                <div className="shrink-0">
+                  <Badge tone={statusTone(task.status)}>{task.status}</Badge>
+                </div>
               </div>
             ))
           )}
