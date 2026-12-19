@@ -230,30 +230,301 @@ export const ROLE_MATRIX = [
   { feature: 'View audit logs', super_admin: 'Yes', admin: 'Yes', member: 'No' },
 ]
 
+const PREVIEW_EXPENSES = [
+  { employee: 'Rahul', department: 'Engineering', expense: 4500 },
+  { employee: 'Priya', department: 'Marketing', expense: 7200 },
+  { employee: 'Amit', department: 'HR', expense: 3000 },
+  { employee: 'Sneha', department: 'Finance', expense: 12500 },
+]
+
+const PREVIEW_POLICY_FACTS = [
+  {
+    keywords: /local\s+travel|travel\s+(?:limit|reimbursement|cap|claim)|expense\s+(?:limit|policy|reimbursement)|claim\s+for\s+local/,
+    text: '**Maximum local travel reimbursement limit:** **₹5,000** per month per employee.',
+    citation: { document: 'Expense_Policy.pdf', page: 3, section: 'Local Travel Reimbursement' },
+  },
+  {
+    keywords: /receipt|submit\s+expense|business\s+days/,
+    text: '**Expense receipt deadline:** Submit itemized receipts within **7 business days** via the Finance portal.',
+    citation: { document: 'Expense_Policy.pdf', page: 3, section: 'Submission Rules' },
+  },
+  {
+    keywords: /flight|airfare|domestic\s+travel|meal\s+allowance|per\s+diem/,
+    text: '**Domestic business travel:** Flight bookings require manager approval at least **5 days** before departure, and the daily meal allowance is **₹1,500** per day.',
+    citation: { document: 'Travel_Policy.pdf', page: 5, section: 'Intercity Business Travel' },
+  },
+  {
+    keywords: /annual\s+leave|paid\s+leave|vacation|leave\s+policy|pto/,
+    text: '**Annual leave policy:** Full-time employees receive **20 days** of paid annual leave per calendar year.',
+    citation: { document: 'Employee_Handbook.pdf', page: 8, section: 'Leave Policy' },
+  },
+  {
+    keywords: /sick\s+leave|medical\s+leave/,
+    text: '**Sick leave policy:** Full-time employees receive **10 days** of paid sick leave per calendar year.',
+    citation: { document: 'Employee_Handbook.pdf', page: 8, section: 'Leave Policy' },
+  },
+  {
+    keywords: /working\s+hours|office\s+hours|shift|timing/,
+    text: '**Standard working hours:** **9:30 AM to 6:30 PM**, Monday through Friday.',
+    citation: { document: 'Employee_Handbook.pdf', page: 8, section: 'Working Hours' },
+  },
+  {
+    keywords: /remote|work\s+from\s+home|wfh|hybrid|stipend|home\s+office/,
+    text: '**Hybrid remote work:** Up to **2 days per week** with team lead approval, plus a one-time home office equipment stipend of **₹15,000**.',
+    citation: { document: 'Employee_Handbook.pdf', page: 12, section: 'Remote Work' },
+  },
+  {
+    keywords: /password|mfa|security|phishing|2fa|authentication/,
+    text: '**IT Security policy:** **MFA** is mandatory for all accounts. Passwords must be at least **12 characters** long and rotated every **90 days**. Report phishing to `security@nexora.com`.',
+    citation: { document: 'IT_Security_Policy.pdf', page: 2, section: 'Password & MFA' },
+  },
+]
+
+const GREETING_RE = /^\s*(?:h+i+|h+e+l+o+|h+e+y+|good\s+(?:morning|afternoon|evening)|greetings|namaste|yo)[!.,\s]*$/i
+const THANKS_RE = /^\s*(?:thanks|thank\s+you|thank\s+you\s+so\s+much|thx|great\s+thanks|appreciate\s+it)[!.,\s]*$/i
+const HELP_RE = /^\s*(?:help|who\s+are\s+you|what\s+can\s+you\s+do|how\s+can\s+you\s+help)[?!.,\s]*$/i
+
+function detectPreviewSensitiveAction(query) {
+  const q = query.toLowerCase()
+  if (/send\s+email|email\s+the|send\s+(?:the\s+)?report|send\s+to\s+finance|company-wide\s+email/.test(q)) {
+    return 'send_email'
+  }
+  if (/modify\s+employee|delete\s+employee/.test(q)) {
+    return 'modify_employee_record'
+  }
+  if (/issue\s+(?:a\s+)?refund/.test(q)) {
+    return 'issue_refund'
+  }
+  return null
+}
+
+function extractPreviewEmail(query) {
+  const m = query.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)
+  return m ? m[0].toLowerCase() : null
+}
+
+function extractPreviewThreshold(query) {
+  const m = query.match(/(?:₹|rs\.?|inr|above|over|exceed(?:ing|s)?|limit(?:\s+of)?|more\s+than)\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i)
+  if (!m) return 5000
+  const n = Number(m[1].replace(/,/g, ''))
+  return Number.isFinite(n) && n > 0 ? n : 5000
+}
+
 export function buildPreviewTaskPlan(query) {
   const q = query.toLowerCase()
+  if (GREETING_RE.test(q) || THANKS_RE.test(q) || HELP_RE.test(q)) {
+    return {
+      agents: ['supervisor'],
+      plan: [
+        { step: 1, agent: 'supervisor', action: 'Respond formally to greeting or general inquiry', status: 'completed' },
+      ],
+      sensitiveAction: null,
+    }
+  }
+
+  const research = /policy|handbook|leave|travel|hr|rule|doc|guideline|limit|security|mfa|password|stipend|remote|receipt|flight|meal|allow/.test(q)
+  const analyst = /expense|spend|total|sales|csv|excel|budget|analyz|trend|anomal|unusual|calculate|average|dataset/.test(q) &&
+    !(/leave\s+policy/.test(q) && !/expense|spend/.test(q))
+  const report = /report|summary|summarize|prepare|export/.test(q) || (research && analyst)
+  const sensitiveAction = detectPreviewSensitiveAction(q)
+
   const agents = ['supervisor']
   const plan = [
-    { step: 1, agent: 'supervisor', action: 'Parse user request and create structured plan', status: 'completed' },
+    { step: 1, agent: 'supervisor', action: 'Understand request and create structured execution plan', status: 'completed' },
   ]
-  const research = /policy|handbook|leave|travel|hr|rule|doc|guideline/.test(q)
-  const analyst = /expense|spend|total|sales|csv|excel|budget|analyz|trend|anomal/.test(q)
-  const report = /report|summary|summarize|prepare|export/.test(q)
-
   let step = 2
   if (research || !analyst) {
     agents.push('research')
-    plan.push({ step: step++, agent: 'research', action: 'Retrieve tenant-isolated documents with citations', status: 'pending' })
+    plan.push({ step: step++, agent: 'research', action: 'Retrieve tenant-isolated policy evidence with citations', status: 'completed' })
   }
   if (analyst) {
     agents.push('data_analyst')
-    plan.push({ step: step++, agent: 'data_analyst', action: 'Execute deterministic Python/SQL calculations', status: 'pending' })
+    plan.push({ step: step++, agent: 'data_analyst', action: 'Run deterministic calculations and outlier detection', status: 'completed' })
   }
-  if (report || (research && analyst)) {
+  if (report) {
     agents.push('report')
-    plan.push({ step: step++, agent: 'report', action: 'Compile structured business report', status: 'pending' })
+    plan.push({ step: step++, agent: 'report', action: 'Compile structured business report with sources', status: 'completed' })
   }
-  plan.push({ step, agent: 'supervisor', action: 'Validate outputs and deliver final response', status: 'pending' })
-  return { agents, plan }
+  plan.push({
+    step,
+    agent: 'supervisor',
+    action: sensitiveAction
+      ? `Pause for human approval before executing '${sensitiveAction}'`
+      : 'Validate findings and deliver final response',
+    status: sensitiveAction ? 'awaiting_approval' : 'completed',
+  })
+
+  return { agents, plan, sensitiveAction }
+}
+
+export function simulatePreviewWorkflow(query) {
+  const trimmed = query.trim()
+
+  if (GREETING_RE.test(trimmed)) {
+    return {
+      agents: ['supervisor'],
+      plan: [{ step: 1, agent: 'supervisor', action: 'Respond formally to greeting', status: 'completed' }],
+      content:
+        'Hello! Welcome to AgentOS (Nexora Technologies Demo). I am your Supervisor Agent, coordinating specialized Research, Data Analyst, and Report agents.\n\nHow can I help you today? You can ask about **travel or leave policies**, analyze **November expenses**, or request a **structured report**.',
+      citations: [],
+      status: 'completed',
+      report: null,
+      approval: null,
+    }
+  }
+
+  if (THANKS_RE.test(trimmed)) {
+    return {
+      agents: ['supervisor'],
+      plan: [{ step: 1, agent: 'supervisor', action: 'Respond politely', status: 'completed' }],
+      content: "You're welcome! Please let me know if there is anything else I can help you with today.",
+      citations: [],
+      status: 'completed',
+      report: null,
+      approval: null,
+    }
+  }
+
+  if (HELP_RE.test(trimmed)) {
+    return {
+      agents: ['supervisor'],
+      plan: [{ step: 1, agent: 'supervisor', action: 'Summarize platform capabilities', status: 'completed' }],
+      content:
+        'I am the **AgentOS Supervisor Agent**. In this Nexora demo you can try:\n' +
+        '- **Policy Research:** *"What is the maximum local travel reimbursement limit and annual leave policy?"*\n' +
+        '- **Expense Analysis & Reports:** *"Analyze November expenses against our travel policy and prepare a report."*\n' +
+        '- **Human Approval:** *"Prepare an expense report and send email to finance@nexora.com."*\n' +
+        '- **Grounded Refusal:** *"What is the CEO\'s private yacht allowance?"*\n\n' +
+        'How can I help you today?',
+      citations: [],
+      status: 'completed',
+      report: null,
+      approval: null,
+    }
+  }
+
+  const { agents, plan, sensitiveAction } = buildPreviewTaskPlan(trimmed)
+  const q = trimmed.toLowerCase()
+  const matchedFacts = PREVIEW_POLICY_FACTS.filter((f) => f.keywords.test(q))
+  const citations = []
+  const seenDocs = new Set()
+  const addCitation = (c) => {
+    const key = `${c.document}:${c.page ?? ''}`
+    if (!seenDocs.has(key)) {
+      seenDocs.add(key)
+      citations.push(c)
+    }
+  }
+
+  matchedFacts.forEach((f) => addCitation(f.citation))
+
+  let analysisSummary = null
+  let generatedReport = null
+  const wantsAnalysis = agents.includes('data_analyst')
+
+  if (wantsAnalysis) {
+    const threshold = extractPreviewThreshold(trimmed)
+    const total = PREVIEW_EXPENSES.reduce((sum, r) => sum + r.expense, 0)
+    const avg = total / PREVIEW_EXPENSES.length
+    const flagged = PREVIEW_EXPENSES.filter((r) => r.expense > threshold).sort((a, b) => b.expense - a.expense)
+    const deptBreakdown = PREVIEW_EXPENSES.map((r) => `${r.department}: ₹${r.expense.toLocaleString()}`).join(', ')
+    const flaggedList = flagged.length
+      ? flagged.map((r) => `${r.employee} (₹${r.expense.toLocaleString()}, ${r.department})`).join(', ')
+      : 'None'
+
+    addCitation({ document: 'November_Expenses.csv', page: null, section: 'Rows 1–4' })
+
+    analysisSummary =
+      `- **Total November expenses:** **₹${total.toLocaleString()}** across ${PREVIEW_EXPENSES.length} records (Average: **₹${avg.toLocaleString()}**).\n` +
+      `- **Department breakdown:** ${deptBreakdown}.\n` +
+      `- **Flagged above ₹${threshold.toLocaleString()}:** **${flagged.length}** record(s) — ${flaggedList}.`
+
+    if (agents.includes('report')) {
+      const sections = [
+        {
+          heading: '1. Executive Summary',
+          body: `Total November expenditure is ₹${total.toLocaleString()} across ${PREVIEW_EXPENSES.length} employee records, with ${flagged.length} item(s) exceeding ₹${threshold.toLocaleString()}.`,
+        },
+        {
+          heading: '2. Total Company Expenses',
+          body: `Total: ₹${total.toLocaleString()} | Average: ₹${avg.toLocaleString()} | Min: ₹3,000 | Max: ₹12,500.`,
+        },
+        {
+          heading: '3. Department-wise Expenses',
+          body: `${deptBreakdown}. Highest spend group: Finance (₹12,500).`,
+        },
+        {
+          heading: '4. Unusual Spending & Outliers',
+          body: flagged.length
+            ? `Flagged ${flagged.length} record(s) exceeding ₹${threshold.toLocaleString()}: ${flaggedList}.`
+            : `No records exceeded ₹${threshold.toLocaleString()}.`,
+        },
+      ]
+      if (matchedFacts.length > 0) {
+        sections.push({
+          heading: `${sections.length + 1}. Policy Compliance`,
+          body: matchedFacts.map((f) => f.text).join(' '),
+        })
+      }
+      sections.push({
+        heading: `${sections.length + 1}. Recommendations`,
+        body: flagged.length
+          ? 'Review flagged records with department leads and attach itemized receipts before sign-off.'
+          : 'No policy breaches detected; archive report for audit records.',
+      })
+
+      generatedReport = {
+        id: `rep-${Date.now()}`,
+        title: `November Expense Analysis Report (Threshold ₹${threshold.toLocaleString()})`,
+        summary: sections[0].body,
+        sections,
+        citations: [...citations],
+        created_at: new Date().toISOString(),
+      }
+    }
+  }
+
+  let content = ''
+  if (analysisSummary) {
+    content = `${analysisSummary}`
+    if (matchedFacts.length > 0) {
+      content += `\n\n${matchedFacts.map((f) => `- ${f.text}`).join('\n')}`
+    }
+    if (generatedReport) {
+      content += `\n\nA structured report (**${generatedReport.title}**) has been added to the **Reports** tab.`
+    }
+  } else if (matchedFacts.length > 0) {
+    content = matchedFacts.map((f) => `- ${f.text}`).join('\n')
+  } else {
+    content = "I couldn't find sufficient information in the available company documents."
+  }
+
+  let approval = null
+  if (sensitiveAction) {
+    const email = sensitiveAction === 'send_email' ? extractPreviewEmail(trimmed) : null
+    approval = {
+      id: `appr-${Date.now()}`,
+      requested_by_agent: 'supervisor',
+      action_type: sensitiveAction,
+      description: `Approve sensitive action '${sensitiveAction}' requested by: ${trimmed.slice(0, 140)}`,
+      payload: {
+        report_id: generatedReport?.id || null,
+        recipient_email: email,
+      },
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    }
+    content += `\n\nWorkflow paused: **human approval is required** before executing \`${sensitiveAction}\`. Open the **Dashboard** to review and approve.`
+  }
+
+  return {
+    agents,
+    plan,
+    content,
+    citations,
+    status: sensitiveAction ? 'awaiting_approval' : 'completed',
+    report: generatedReport,
+    approval,
+  }
 }
 

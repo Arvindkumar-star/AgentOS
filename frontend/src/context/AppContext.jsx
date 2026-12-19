@@ -10,7 +10,7 @@ import {
   PREVIEW_ORG,
   PREVIEW_REPORTS,
   PREVIEW_TASKS,
-  buildPreviewTaskPlan,
+  simulatePreviewWorkflow,
 } from '../data/previewData'
 
 const AppContext = createContext(null)
@@ -459,33 +459,47 @@ export function AppProvider({ children }) {
       metadata: {},
       created_at: new Date().toISOString(),
     }
-    const { agents: selected, plan } = buildPreviewTaskPlan(content)
+    setMessages((prev) => [...prev, userMsg])
+    setChatProcessing(true)
+
+    await new Promise((resolve) => setTimeout(resolve, 450))
+
+    const result = simulatePreviewWorkflow(content)
     const taskId = `task-${Date.now()}`
     const agentMsg = {
       id: `msg-a-${Date.now() + 1}`,
       sender_type: 'agent',
       agent_name: 'supervisor',
-      content:
-        'Supervisor Agent created a structured execution plan (Phase 1 preview). Connect Supabase pgvector and Groq to execute live RAG and analytical tools.',
+      content: result.content,
       metadata: {
         task_id: taskId,
-        selected_agents: selected,
-        task_plan: plan,
+        selected_agents: result.agents,
+        task_plan: result.plan,
+        citations: result.citations,
+        report_id: result.report?.id || null,
+        approval_id: result.approval?.id || null,
       },
       created_at: new Date().toISOString(),
     }
-    setMessages((prev) => [...prev, userMsg, agentMsg])
+    setMessages((prev) => [...prev, agentMsg])
     setTasks((prev) => [
       {
         id: taskId,
         user_query: content,
-        status: 'planning',
-        selected_agents: selected,
-        task_plan: plan,
+        status: result.status,
+        selected_agents: result.agents,
+        task_plan: result.plan,
         created_at: new Date().toISOString(),
       },
       ...prev,
     ])
+    if (result.report) {
+      setReports((prev) => [result.report, ...prev])
+    }
+    if (result.approval) {
+      setApprovals((prev) => [{ ...result.approval, task_id: taskId }, ...prev])
+    }
+    setChatProcessing(false)
   }
 
   return (
